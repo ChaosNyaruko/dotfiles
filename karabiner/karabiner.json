@@ -3,7 +3,17 @@
         {
             "devices": [
                 {
-                    "identifiers": { "is_keyboard": true },
+                    "fn_function_keys": [
+                        {
+                            "from": { "key_code": "f9" },
+                            "to": [{ "key_code": "vk_none" }]
+                        }
+                    ],
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 591,
+                        "vendor_id": 1452
+                    },
                     "simple_modifications": [
                         {
                             "from": { "key_code": "caps_lock" },
@@ -48,6 +58,12 @@
                         "vendor_id": 1278
                     },
                     "ignore": true
+                }
+            ],
+            "fn_function_keys": [
+                {
+                    "from": { "key_code": "f9" },
+                    "to": [{ "key_code": "f9" }]
                 }
             ],
             "name": "Default profile",
@@ -230,6 +246,25 @@
                     }
                 ]
             },
+            "devices": [
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 591,
+                        "vendor_id": 1452
+                    },
+                    "simple_modifications": [
+                        {
+                            "from": { "key_code": "caps_lock" },
+                            "to": [{ "key_code": "left_control" }]
+                        },
+                        {
+                            "from": { "key_code": "left_control" },
+                            "to": [{ "key_code": "caps_lock" }]
+                        }
+                    ]
+                }
+            ],
             "name": "spacefn",
             "selected": true,
             "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
