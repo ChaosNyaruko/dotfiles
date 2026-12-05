@@ -93,21 +93,23 @@ size = 14.0
 
 [font.bold]
 # family = "NotoMono Nerd Font"
-family = "DejaVu Sans Mono Nert Font"
+family = "DejaVuSansMono Nerd Font"
+# family = "Menlo"
 style = "Bold"
 
 
 [font.italic]
 # family = "NotoMono Nerd Font"
-family = "DejaVu Sans Mono Nert Font"
+family = "DejaVuSansMono Nerd Font"
 # family = "IosevkaTerm Nerd Font"
-style = "Italic"
+style = "Oblique"
 
 [font.normal]
 # family = "NotoMono Nerd Font"
-family = "DejaVu Sans Mono Nert Font"
+family = "DejaVuSansMono Nerd Font"
+# family = "Menlo"
 # family = "IosevkaTerm Nerd Font"
-style = "Regular"
+style = "Book"
 
 [[keyboard.bindings]]
 action = "Paste"
