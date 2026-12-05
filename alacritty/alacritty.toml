@@ -89,22 +89,24 @@ vi_mode_style = "Block"
 TERM = "xterm-256color"
 
 [font]
-size = 22.0
+size = 14.0
 
 [font.bold]
 # family = "NotoMono Nerd Font"
-family = "IosevkaTerm Nerd Font"
+family = "DejaVu Sans Mono Nert Font"
 style = "Bold"
 
 
 [font.italic]
 # family = "NotoMono Nerd Font"
-family = "IosevkaTerm Nerd Font"
+family = "DejaVu Sans Mono Nert Font"
+# family = "IosevkaTerm Nerd Font"
 style = "Italic"
 
 [font.normal]
 # family = "NotoMono Nerd Font"
-family = "IosevkaTerm Nerd Font"
+family = "DejaVu Sans Mono Nert Font"
+# family = "IosevkaTerm Nerd Font"
 style = "Regular"
 
 [[keyboard.bindings]]
