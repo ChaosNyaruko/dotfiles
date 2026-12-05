@@ -237,7 +237,7 @@ on-window-detected = [
 [workspace-to-monitor-force-assignment]
     1 = [1, 2]                       # Monitor sequence number from left to right. 1-based indexing
     2 = [1, 2]                       # Monitor sequence number from left to right. 1-based indexing
-    3 = [1, 2]                       # Monitor sequence number from left to right. 1-based indexing
+    3 = [2, 1]                       # I should have a workspace for the other monitor when needed
     A = [1, 2]                       # Monitor sequence number from left to right. 1-based indexing
     # 3 = 'secondary'                  # Non-main monitor in case when there are only two monitors
     # 4 = 'built-in'                   # Case insensitive regex substring
