@@ -1,0 +1,11 @@
+[font.normal]
+family = "DejaVuSansM Nerd Font Mono"
+style = "Regular"
+
+[font.bold]
+family = "DejaVuSansM Nerd Font"
+style = "Bold"
+
+[font.italic]
+family = "DejaVuSansM Nerd Font"
+style = "Oblique"
