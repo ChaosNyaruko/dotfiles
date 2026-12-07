@@ -27,3 +27,7 @@ let g:ywvim_gb = 0
 let g:ywvim_preconv = 'g2b'
 let g:ywvim_conv = ''
 let g:ywvim_lockb = 1
+
+" echo synIDattr(synID(line("."), col("."), 1), "name")
+" echo "hi<" . synIDattr(synID(line("."),col("."),1),"name") . '> trans<' . synIDattr(synID(line("."),col("."),0),"name") . "> lo<" . synIDattr(synIDtrans(synID(line("."),col("."),1)),"name") . ">"
+nnoremap <F10> :echo "hi<" . synIDattr(synID(line("."),col("."),1),"name") . '> trans<' . synIDattr(synID(line("."),col("."),0),"name") . "> lo<" . synIDattr(synIDtrans(synID(line("."),col("."),1)),"name") . ">"<CR>
