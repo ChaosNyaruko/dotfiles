@@ -56,6 +56,7 @@ on-mode-changed = []
 
 on-window-detected = [
     { check-further-callbacks = true, run = ['layout floating'] },
+    { if.workspace = '1', run = ['layout tiling'] },
     { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating'] },
     { if = 'test %{app-name} = Telegram', run = ['layout floating'] },
     { if = 'test %{app-bundle-id} = com.tencent.qq', run = ['layout floating'] },
@@ -72,6 +73,11 @@ on-window-detected = [
     { if = 'test %{app-bundle-id} = com.tencent.wwmapp', run = ['layout floating'] },
     { if = 'test %{app-bundle-id} = com.Denchi.VTubeStudio', run = ['move-node-to-workspace 9'] },
 ]
+
+# auto rerange windows in workspace1, for better live streaming steup
+# exec-on-workspace-change = ['/bin/bash', '-c',
+#   '[ "$AEROSPACE_FOCUSED_WORKSPACE" = "1" ] && for id in $(aerospace list-windows --workspace 1 --format "%{window-id}"); do aerospace layout tiling --window-id $id; done'
+# ]
 
 # Possible values: (qwerty|dvorak|colemak)
 # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
@@ -225,6 +231,7 @@ on-window-detected = [
     r = ['flatten-workspace-tree', 'mode main'] # reset layout
     f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
     backspace = ['close-all-windows-but-current', 'mode main']
+    space = ['exec-and-forget for id in $(aerospace list-windows --workspace focused --format "%{window-id}"); do aerospace layout tiling --window-id $id; done', 'mode main'] # tile all windows in current workspace
 
     # sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
     #s = ['layout sticky tiling', 'mode main']
