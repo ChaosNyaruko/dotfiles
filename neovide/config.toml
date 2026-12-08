@@ -1,0 +1,14 @@
+fork = true                 # detach from the terminal after launch
+frame = "transparent"       # macOS transparent titlebar
+title-hidden = true
+tabs = true                 # open multiple files in tabs
+idle = true                 # don't redraw when nothing changes (saves power)
+vsync = true
+theme = "light"             # always light window chrome
+
+[font]
+# NOTE: `normal` must list at least one installed font, otherwise the whole [font] table is ignored.
+normal = ["JetBrainsMono Nerd Font", "PingFang SC"]  # PingFang SC as CJK fallback
+size = 16.0
+edging = "subpixelantialias"
+hinting = "full"
