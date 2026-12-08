@@ -286,8 +286,8 @@ nnoremap k gk
 nnoremap gj j
 nnoremap gk k
 " easy operations for quickfix window
-nnoremap ++ <cmd>cnext<cr>
-nnoremap __ <cmd>cprevious<cr>
+" nnoremap ++ <cmd>cnext<cr>
+" nnoremap __ <cmd>cprevious<cr>
 
 " vim_markdwon settings
 let g:vim_markdown_folding_disabled = 1
