@@ -363,6 +363,7 @@ nnoremap <Leader>o :e $PWD<cr>
 lua <<EOF
 -- require("plugins")
 require("lazy-manager")
+require("neovide")
 -- vim.api.nvim_set_keymap('i', '<c-n>', '<cmd>normal! g<Down><cr>', {noremap = true})
 -- vim.api.nvim_set_keymap('i', '<c-p>', '<cmd>normal! g<Up><cr>', {noremap = true})
 vim.api.nvim_set_keymap('n', '<leader>d', ':lua require("ondict").query()<cr>', {noremap = true})
