@@ -243,6 +243,45 @@ local plugins = {
                     DiredMoveFile = { link = {}, bg = "NONE", fg = "ff3399", gui = "bold" },
                 },
             }
+
+            -- PATCH: on `nvim <dir>` / `:e <dir>`, dired cds into <dir> during BufEnter, but it also renames
+            -- the buffer to "<dir>" (trailing slash stripped), so the autochdir that :edit runs *after*
+            -- BufEnter treats it as a file and cds to its parent. Re-apply the dired dir once that settles.
+            vim.api.nvim_create_autocmd("BufEnter", {
+                group = vim.api.nvim_create_augroup("dired_cwd_fix", { clear = true }),
+                callback = function()
+                    vim.schedule(function()
+                        local p = vim.g.current_dired_path
+                        if vim.bo.filetype == "dired" and p and vim.fn.getcwd() ~= p then
+                            vim.api.nvim_set_current_dir(p)
+                        end
+                    end)
+                end,
+            })
+
+            -- PATCH: upstream shell_cmd passes only the basename (fs_t.filename) and runs in nvim's cwd,
+            -- so "no such file or directory" whenever cwd != dired dir. Use absolute paths, shell-escaped,
+            -- and run the terminal in the dired directory (Emacs-like).
+            local funcs = require("dired.functions")
+            local function run_in_term(cmd, files)
+                local args = vim.tbl_map(function(f) return vim.fn.shellescape(f.filepath) end, files)
+                vim.cmd("botright new")
+                vim.fn.jobstart(cmd .. " " .. table.concat(args, " "), {
+                    term = true,
+                    cwd = vim.g.current_dired_path,
+                })
+            end
+            ---@diagnostic disable-next-line: duplicate-set-field
+            funcs.shell_cmd = function(fs_t)
+                local cmd = vim.fn.input("Enter command: ", "", "shellcmd")
+                if cmd ~= "" then run_in_term(cmd, { fs_t }) end
+            end
+            ---@diagnostic disable-next-line: duplicate-set-field
+            funcs.shell_cmd_on_marked_files = function(fs_t_list)
+                if not fs_t_list or not next(fs_t_list) then return end
+                local cmd = vim.fn.input("Enter command: ", "", "shellcmd")
+                if cmd ~= "" then run_in_term(cmd, fs_t_list) end
+            end
         end
     },
     {
