@@ -300,6 +300,7 @@ local plugins = {
         -- or the most up-to-date updates:
         -- branch = "nightly",
         cmd = { "Compile" },
+        keys = { "<f5>" },
         dependencies = {
             "nvim-lua/plenary.nvim",
             -- if you want to enable coloring of ANSI escape codes in
