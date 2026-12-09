@@ -56,7 +56,7 @@ on-mode-changed = []
 
 on-window-detected = [
     { check-further-callbacks = true, run = ['layout floating'] },
-    { if.workspace = '1', run = ['layout tiling'] },
+    { check-further-callbacks = false, if.workspace = '2', run = ['layout tiling'] },
     { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating'] },
     { if = 'test %{app-name} = Telegram', run = ['layout floating'] },
     { if = 'test %{app-bundle-id} = com.tencent.qq', run = ['layout floating'] },
