@@ -57,21 +57,10 @@ on-mode-changed = []
 on-window-detected = [
     { check-further-callbacks = true, run = ['layout floating'] },
     { check-further-callbacks = false, if.workspace = '2', run = ['layout tiling'] },
-    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating'] },
+    # we can get app-bundle-id/app-name by `aerospace list-apps`
     { if = 'test %{app-name} = Telegram', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.tencent.qq', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.ActivityMonitor', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.colliderli.iina', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.Safari', run = ['layout floating'] },
     { if = 'test %{app-bundle-id} = NULL-APP-BUNDLE-ID', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = org.chromium.Chromium', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.Preview', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.valvesoftware.steam', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.finder', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.google.Chrome', run = ['layout tiling'] },
-    { if = 'test %{app-bundle-id} = dev.kdrag0n.MacVirt', run = ['layout floating'] }, # orbstack
-    { if = 'test %{app-bundle-id} = com.tencent.wwmapp', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.Denchi.VTubeStudio', run = ['move-node-to-workspace 9'] },
+    { if = 'test %{app-bundle-id} = com.Denchi.VTubeStudio', run = ['move-node-to-workspace 9', 'layout tiling'] },
 ]
 
 # auto rerange windows in workspace1, for better live streaming steup
