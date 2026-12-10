@@ -117,18 +117,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end,
 })
 
--- https://github.com/neovim/neovim/discussions/29350
-vim.g.clipboard = {
-    name = 'OSC 52',
-    copy = {
-        ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
-        ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
-    },
-    paste = {
-        ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
-        ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
-    },
-}
+-- Clipboard: tmux provider inside tmux (tmux forwards to the outer terminal via
+-- OSC 52 when `set-clipboard on`); plain OSC 52 over SSH without tmux; otherwise
+-- leave nvim's default provider (pbcopy/pbpaste on macOS).
+local is_ssh = vim.env.SSH_CLIENT or vim.env.SSH_TTY or vim.env.SSH_CONNECTION
+
 if vim.env.TMUX ~= nil then
     local copy = { 'tmux', 'load-buffer', '-w', '-' }
     local paste = { 'bash', '-c', 'tmux refresh-client -l && sleep 0.05 && tmux save-buffer -' }
@@ -143,6 +136,25 @@ if vim.env.TMUX ~= nil then
             ['*'] = paste,
         },
         cache_enabled = 0,
+    }
+elseif is_ssh then
+    -- https://github.com/neovim/neovim/discussions/29350
+    -- Copy via OSC 52; paste from the unnamed register, since many terminals
+    -- block or prompt on OSC 52 reads (use the terminal's own paste instead).
+    local osc52 = require('vim.ui.clipboard.osc52')
+    local function paste()
+        return { vim.fn.split(vim.fn.getreg(''), '\n'), vim.fn.getregtype('') }
+    end
+    vim.g.clipboard = {
+        name = 'OSC 52',
+        copy = {
+            ['+'] = osc52.copy('+'),
+            ['*'] = osc52.copy('*'),
+        },
+        paste = {
+            ['+'] = paste,
+            ['*'] = paste,
+        },
     }
 end
 
@@ -199,6 +211,80 @@ end
 -- TODO: https://github.com/junegunn/vim-easy-align
 local plugins = {
     {
+        "X3eRo0/dired.nvim",
+        dependencies = {
+            "MunifTanjim/nui.nvim",
+        },
+        config = function()
+            -- if we are using dired, we make it Emacs-like, and use $PWD if we really want to search from the "root"
+            vim.opt.autochdir = true
+            require("dired").setup {
+                path_separator = "/",
+                show_banner = false,
+                show_icons = false,
+                show_hidden = true,
+                show_dot_dirs = true,
+                show_colors = true,
+                -- Define keybindings for various 'dired' actions
+                keybinds = {
+                    dired_enter = "<CR>",
+                    dired_back = "-",
+                    dired_up = "_",
+                    dired_rename = "R",
+                    -- ... (add more keybindings as needed)
+                    dired_quit = "q",
+                },
+
+                -- Define colors for different file types and attributes
+                colors = {
+                    DiredDimText = { link = {}, bg = "NONE", fg = "505050", gui = "NONE" },
+                    DiredDirectoryName = { link = {}, bg = "NONE", fg = "9370DB", gui = "NONE" },
+                    -- ... (define more colors as needed)
+                    DiredMoveFile = { link = {}, bg = "NONE", fg = "ff3399", gui = "bold" },
+                },
+            }
+
+            -- PATCH: on `nvim <dir>` / `:e <dir>`, dired cds into <dir> during BufEnter, but it also renames
+            -- the buffer to "<dir>" (trailing slash stripped), so the autochdir that :edit runs *after*
+            -- BufEnter treats it as a file and cds to its parent. Re-apply the dired dir once that settles.
+            vim.api.nvim_create_autocmd("BufEnter", {
+                group = vim.api.nvim_create_augroup("dired_cwd_fix", { clear = true }),
+                callback = function()
+                    vim.schedule(function()
+                        local p = vim.g.current_dired_path
+                        if vim.bo.filetype == "dired" and p and vim.fn.getcwd() ~= p then
+                            vim.api.nvim_set_current_dir(p)
+                        end
+                    end)
+                end,
+            })
+
+            -- PATCH: upstream shell_cmd passes only the basename (fs_t.filename) and runs in nvim's cwd,
+            -- so "no such file or directory" whenever cwd != dired dir. Use absolute paths, shell-escaped,
+            -- and run the terminal in the dired directory (Emacs-like).
+            local funcs = require("dired.functions")
+            local function run_in_term(cmd, files)
+                local args = vim.tbl_map(function(f) return vim.fn.shellescape(f.filepath) end, files)
+                vim.cmd("botright new")
+                vim.fn.jobstart(cmd .. " " .. table.concat(args, " "), {
+                    term = true,
+                    cwd = vim.g.current_dired_path,
+                })
+            end
+            ---@diagnostic disable-next-line: duplicate-set-field
+            funcs.shell_cmd = function(fs_t)
+                local cmd = vim.fn.input("Enter command: ", "", "shellcmd")
+                if cmd ~= "" then run_in_term(cmd, { fs_t }) end
+            end
+            ---@diagnostic disable-next-line: duplicate-set-field
+            funcs.shell_cmd_on_marked_files = function(fs_t_list)
+                if not fs_t_list or not next(fs_t_list) then return end
+                local cmd = vim.fn.input("Enter command: ", "", "shellcmd")
+                if cmd ~= "" then run_in_term(cmd, fs_t_list) end
+            end
+        end
+    },
+    {
         "jbyuki/venn.nvim",
         config = function()
             -- toggle keymappings for venn using <leader>v
@@ -214,6 +300,7 @@ local plugins = {
         -- or the most up-to-date updates:
         -- branch = "nightly",
         cmd = { "Compile" },
+        keys = { "<f5>" },
         dependencies = {
             "nvim-lua/plenary.nvim",
             -- if you want to enable coloring of ANSI escape codes in
@@ -263,7 +350,7 @@ local plugins = {
         keys = {
             { "<leader>ws", function() Snacks.picker.lsp_workspace_symbols() end },
             { "<leader>sk", function() Snacks.image.hover() end },
-            { "<leader>F",  function() Snacks.picker.grep_word() end,            desc = "Visual selection or word", mode = { "n", "x" } },
+            { "<leader>F",  function() Snacks.picker.grep_word({ dirs = { vim.env.PWD } }) end, desc = "Visual selection or word", mode = { "n", "x" } },
         },
         opts = {
             -- your configuration comes here
@@ -609,17 +696,17 @@ vim.cmd([[
 set shortmess-=S
 " mode and filename
 set statusline=%{toupper(mode())}\ %<%f
-set statusline+=%=%=%{fugitive#statusline()} " Git Hotness
+" set statusline+=%=%=%{fugitive#statusline()} " Git Hotness
 " Options:
 " %w Preview window flag
 " %h Help buffer flag
 " %m Modified flag
 " %r Readonly flag
 set statusline+=%w%h%m%r
+set statusline+=\ [%{getcwd()}]          " Current dir
 " Right aligned file nav info
 set statusline+=%=%-14.(%l,%c%V%)\ %p%%
 set statusline+=\ [%{&ff}/%y/%{&fileencoding?&fileencoding:&encoding}]
-" set statusline+=\ [%{getcwd()}]          " Current dir
 " set statusline+=\ %b\ 0x%B             " ga/:ascii
 ]]
 )

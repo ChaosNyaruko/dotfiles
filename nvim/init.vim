@@ -102,6 +102,14 @@ command! -bang -nargs=* PRg
 command! -nargs=* -complete=dir -bang PFZF call fzf#run(fzf#wrap('FZF', fzf#vim#with_preview({'dir': getenv('PWD')}), <bang>0))
 nnoremap <C-p> :PFZF<CR>
 
+" *All variants: also search gitignored files (only .git itself is excluded)
+command! -bang -nargs=* PRgAll
+  \ call fzf#vim#grep("rg --column --line-number --no-heading --color=always --smart-case --hidden --no-ignore --glob '!.git' ".shellescape(<q-args>), 1, fzf#vim#with_preview({'dir': getenv('PWD')}), <bang>0)
+
+command! -bang PFZFAll call fzf#run(fzf#wrap('FZFAll', fzf#vim#with_preview({'source': 'fd --hidden --no-ignore --type f --exclude .git', 'dir': getenv('PWD')}), <bang>0))
+nnoremap sF :PFZFAll<CR>
+nnoremap <leader>R :PRgAll<CR>
+
 function! s:onlyemoji(emoji_with_comments)
     return (split(join(a:emoji_with_comments), ' '))[0]
 endfunction
@@ -278,8 +286,8 @@ nnoremap k gk
 nnoremap gj j
 nnoremap gk k
 " easy operations for quickfix window
-nnoremap ++ <cmd>cnext<cr>
-nnoremap __ <cmd>cprevious<cr>
+" nnoremap ++ <cmd>cnext<cr>
+" nnoremap __ <cmd>cprevious<cr>
 
 " vim_markdwon settings
 let g:vim_markdown_folding_disabled = 1
@@ -350,10 +358,12 @@ nnoremap <C-w>n :call utils#Newscratch()<cr>
 set inccommand=split
 " -- open new file adjacent to current file
 " vim.keymap.set('n', '<leader>o', ':e <C-R>=expand("%:p:h") . "/" <cr>')
-nnoremap <Leader>o :e <C-R>=expand("%:p:h") . "/"<cr>
+" nnoremap <Leader>o :e <C-R>=expand("%:p:h") . "/"<cr>
+nnoremap <Leader>o :e $PWD<cr>
 lua <<EOF
 -- require("plugins")
 require("lazy-manager")
+require("neovide")
 -- vim.api.nvim_set_keymap('i', '<c-n>', '<cmd>normal! g<Down><cr>', {noremap = true})
 -- vim.api.nvim_set_keymap('i', '<c-p>', '<cmd>normal! g<Up><cr>', {noremap = true})
 vim.api.nvim_set_keymap('n', '<leader>d', ':lua require("ondict").query()<cr>', {noremap = true})
@@ -385,3 +395,11 @@ nnoremap \t <cmd>call append(line("."), strftime("%F", localtime()))<cr>
 " learn from https://vim.fandom.com/wiki/Search_and_replace_in_a_visual_selection
 vnoremap <M-/> <Esc>/\%V
 
+" search the opened buffers (<bar> copen must stay before <cr>, <Cmd> ends at <cr>)
+nnoremap <leader>bf <cmd>bufdo vimgrepadd <cword> % <bar> copen<cr>
+" same, but type the pattern yourself: cursor lands between the //
+nnoremap <leader>bF :bufdo vimgrepadd // % <bar> copen<C-Left><C-Left><C-Left><C-Left><Right>
+" clear the quickfix list
+nnoremap <leader>bc <cmd>call setqflist([])<cr><cmd>cclose<cr>
+
+autocmd FileType netrw nnoremap <buffer> <leader>ml <cmd>echo netrw#Expose("netrwmarkfilelist")<cr>

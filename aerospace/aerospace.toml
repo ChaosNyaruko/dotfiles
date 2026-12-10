@@ -55,13 +55,18 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B",
 on-mode-changed = []
 
 on-window-detected = [
-    { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = ['layout floating'] },
+    { check-further-callbacks = true, run = ['layout floating'] },
+    { check-further-callbacks = false, if.workspace = '2', run = ['layout tiling'] },
+    # we can get app-bundle-id/app-name by `aerospace list-apps`
     { if = 'test %{app-name} = Telegram', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.tencent.qq', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.ActivityMonitor', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.colliderli.iina', run = ['layout floating'] },
-    { if = 'test %{app-bundle-id} = com.apple.Safari', run = ['layout floating'] },
+    { if = 'test %{app-bundle-id} = NULL-APP-BUNDLE-ID', run = ['layout floating'] },
+    { if = 'test %{app-bundle-id} = com.Denchi.VTubeStudio', run = ['move-node-to-workspace 9', 'layout tiling'] },
 ]
+
+# auto rerange windows in workspace1, for better live streaming steup
+# exec-on-workspace-change = ['/bin/bash', '-c',
+#   '[ "$AEROSPACE_FOCUSED_WORKSPACE" = "1" ] && for id in $(aerospace list-windows --workspace 1 --format "%{window-id}"); do aerospace layout tiling --window-id $id; done'
+# ]
 
 # Possible values: (qwerty|dvorak|colemak)
 # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
@@ -147,25 +152,25 @@ on-window-detected = [
     alt-a = 'workspace A' # In your config, you can drop workspace bindings that you don't need
     # alt-b = 'workspace B'
     # alt-c = 'workspace C'
-    alt-d = 'workspace D'
-    alt-e = 'workspace E'
+    # alt-d = 'workspace D'
+    # alt-e = 'workspace E'
     # alt-f = 'workspace F'
-    alt-g = 'workspace G'
-    alt-i = 'workspace I'
-    alt-m = 'workspace M'
-    alt-n = 'workspace N'
-    alt-o = 'workspace O'
-    alt-p = 'workspace P'
-    alt-q = 'workspace Q'
-    alt-r = 'workspace R'
-    alt-s = 'workspace S'
-    alt-t = 'workspace T'
-    alt-u = 'workspace U'
-    alt-v = 'workspace V'
+    # alt-g = 'workspace G'
+    # alt-i = 'workspace I'
+    # alt-m = 'workspace M'
+    # alt-n = 'workspace N'
+    # alt-o = 'workspace O'
+    # alt-p = 'workspace P'
+    # alt-q = 'workspace Q'
+    # alt-r = 'workspace R'
+    # alt-s = 'workspace S'
+    # alt-t = 'workspace T'
+    # alt-u = 'workspace U'
+    # alt-v = 'workspace V'
     # alt-w = 'workspace W'
-    alt-x = 'workspace X'
-    alt-y = 'workspace Y'
-    alt-z = 'workspace Z'
+    # alt-x = 'workspace X'
+    # alt-y = 'workspace Y'
+    # alt-z = 'workspace Z'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
     alt-shift-1 = 'move-node-to-workspace 1'
@@ -215,6 +220,7 @@ on-window-detected = [
     r = ['flatten-workspace-tree', 'mode main'] # reset layout
     f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
     backspace = ['close-all-windows-but-current', 'mode main']
+    space = ['exec-and-forget for id in $(aerospace list-windows --workspace focused --format "%{window-id}"); do aerospace layout tiling --window-id $id; done', 'mode main'] # tile all windows in current workspace
 
     # sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
     #s = ['layout sticky tiling', 'mode main']
@@ -224,3 +230,19 @@ on-window-detected = [
     alt-shift-k = ['join-with up', 'mode main']
     alt-shift-l = ['join-with right', 'mode main']
 
+# we can get available monitors by `aerospace list-monitors`
+[workspace-to-monitor-force-assignment]
+    1 = ['LV273', 1, 2]                       # Monitor sequence number from left to right. 1-based indexing
+    2 = ['LV273', 1, 2]                       # Monitor sequence number from left to right. 1-based indexing
+    3 = ['Sidecar', 1, 2]                       # I should have a workspace for the other monitor when needed
+    A = ['Sidecar', 1, 2]                       # Monitor sequence number from left to right. 1-based indexing
+    # 3 = 'secondary'                  # Non-main monitor in case when there are only two monitors
+    # 4 = 'built-in'                   # Case insensitive regex substring
+    # 5 = '^built-in retina display$'  # Case insensitive regex match
+    # 6 = ['secondary', 'dell']        # You can specify multiple patterns.
+    # 2 = 111111                       # Main monitor
+    # 3 = 'secondary'                  # Non-main monitor in case when there are only two monitors
+    # 4 = 'built-in'                   # Case insensitive regex substring
+    # 5 = '^built-in retina display$'  # Case insensitive regex match
+    # 6 = ['secondary', 'dell']        # You can specify multiple patterns.
+                                     #   The first matching pattern will be used

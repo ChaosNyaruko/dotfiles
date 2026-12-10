@@ -172,6 +172,25 @@ end)
 hs.loadSpoon("WindowHalfsAndThirds")
 spoon.WindowHalfsAndThirds:bindHotkeys(spoon.WindowHalfsAndThirds.defaultHotkeys)
 
+local ondict_view = nil
+local ondict_base = nil
+
+local function ondict_url(word)
+    return ondict_base .. "/dict?engine=mdx&format=html&query=" .. hs.http.encodeForQuery(word)
+end
+
+function ondict_show(word, remote)
+    ondict_base = (remote:match(":443$") and "https://" .. remote:gsub(":443$", "") or "http://" .. remote)
+    if ondict_view == nil then
+        ondict_view = hs.webview.new(hs.geometry.rect(800, 600, 450, 450), { developerExtrasEnabled = true })
+            :windowStyle({ "titled", "closable", "resizable", "miniaturizable" })
+            :allowTextEntry(true)
+            :allowNavigationGestures(true) -- two-finger swipe back/forward
+            :deleteOnClose(false)
+    end
+    ondict_view:url(ondict_url(word)):windowTitle("ondict: " .. word):show():bringToFront(true)
+end
+
 hs.hotkey.bind({ "alt" }, "d", function()
     local btn, word = hs.dialog.textPrompt("ondict", "input word:", "doctor", "OK", "Cancel")
     if btn == "Cancel" then
@@ -197,14 +216,8 @@ hs.hotkey.bind({ "alt" }, "d", function()
     if not at_home() then
         remote = "mini.freecloud.dev:443"
     end
-    local cmd = bin_loc .. [[ "-q" ']] .. word .. [[' "-remote" ]] .. remote .. [[ "-e" "mdx" "-f" "html" "-r" "2"]]
-    print(cmd)
-    -- print(output)
-    -- print(status)
-    -- print(t)
-    -- print(c)
-    local output, status, t, c = hs.execute(cmd, false)
-    hs.webview.newBrowser(hs.geometry.rect(800, 600, 450, 450)):html(output):show()
+    -- load from the HTTP server directly (not :html()), so relative images/css/js resolve
+    ondict_show(word, remote)
 end)
 
 hs.hotkey.bind({ "cmd" }, "e", function()
