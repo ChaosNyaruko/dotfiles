@@ -122,14 +122,6 @@
                         {
                             "from": { "key_code": "left_control" },
                             "to": [{ "key_code": "caps_lock" }]
-                        },
-                        {
-                            "from": { "key_code": "page_down" },
-                            "to": [{ "mouse_key": { "vertical_wheel": 32 } }]
-                        },
-                        {
-                            "from": { "key_code": "page_up" },
-                            "to": [{ "mouse_key": { "vertical_wheel": -32 } }]
                         }
                     ]
                 }
