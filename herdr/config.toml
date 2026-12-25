@@ -1,0 +1,15 @@
+onboarding = false
+
+[keys]
+prefix = "ctrl+a"
+split_horizontal = ["prefix+\""]
+split_vertical = ["prefix+%"]
+rename_tab = ["prefix+,"]
+last_pane = ["prefix+l"] # just a workaround, no "last_tab" in Herdr
+focus_pane_left = ["prefix+h"]
+focus_pane_up = ["prefix+k"]
+focus_pane_down = ["prefix+j"]
+
+[theme]
+name = "catppuccin-latte"
+auto_switch = false
