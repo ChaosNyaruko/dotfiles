@@ -3,7 +3,8 @@
 -- <leader>nw: append the next 7 days as `- [ ] YYYY-MM-DD Ddd` items,
 -- continuing from the last dated checkbox line in the buffer.
 local DAYS = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
-local PATTERN = "^(%s*)%- %[.%] (%d%d%d%d)%-(%d%d)%-(%d%d)"
+-- local PATTERN = "^(%s*)%- %[.%] (%d%d%d%d)%-(%d%d)%-(%d%d)"
+local PATTERN = "^(%s*)#%s+(%d%d%d%d)%-(%d%d)%-(%d%d)"
 
 local function add_next_week()
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
@@ -29,7 +30,7 @@ local function add_next_week()
   local new = {}
   for k = 1, 7 do
     local t = os.date("*t", base + k * 86400) -- noon base keeps DST shifts harmless
-    new[k] = string.format("%s- [ ] %04d-%02d-%02d %s", indent, t.year, t.month, t.day, DAYS[t.wday])
+    new[k] = string.format("%s# %04d-%02d-%02d %s", indent, t.year, t.month, t.day, DAYS[t.wday])
   end
   vim.api.nvim_buf_set_lines(0, lnum, lnum, false, new)
 end
